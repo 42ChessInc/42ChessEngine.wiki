@@ -58,6 +58,16 @@ A compact, branchless move representation optimized for search loops, sorting al
 | **Bit Width** | 4 bits | 6 bits | 6 bits |
 | **Mask** | `0xF000` | `0x0FC0` | `0x003F` |
 | **Shift** | `>> 12` | `>> 6` | `& 0x3F` |
+#### 🏳️ Flags Breakdown & UCI Compatibility
+*(Bits 12–15)*
+| Bit | Flag Name | Hex Mask | Logical Grouping | UCI Mapping Behavior |
+|:---:|:----------|:---------|:-----------------|:---------------------|
+| 15 | `PROMOTION` | `0x8000` | High-bit trigger for pawn promotion | Appends piece suffix (`q`, `r`, `b`, `n`) to `src`→`dst` |
+| 14 | `EN_PASSANT` | `0x4000` | Special pawn capture rule | `src`→`dst` only (board state resolves captured pawn) |
+| 13 | `DOUBLE_PUSH` | `0x2000` | Pawn advances 2 ranks from start | `src`→`dst` only (sets en passant target square) |
+| 12 | `CAPTURE` | `0x1000` | Material exchange / tactical | `src`→`dst` only (drives MVV-LVA & evaluation) |
+
+> 💡 **Logical Grouping Note**: When `PROMOTION` (`0x8000`) is set, bits 12–13 are repurposed to encode the promotion piece type (`00`→Queen, `01`→Rook, `10`→Bishop, `11`→Knight). This dual-use pattern maximizes the 4-bit field while preserving branchless flag checks (`flags & 0x8000` for promotion type, `flags & 0x7000` for piece index).
 
 #### 🔍 Design & Performance Justification
 | Aspect | Implementation Detail |
